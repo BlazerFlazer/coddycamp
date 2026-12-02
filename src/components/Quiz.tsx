@@ -41,7 +41,7 @@ export function Quiz({ onEnroll }: { onEnroll: (id: CourseId) => void }) {
           <div className="quiz__orb reveal" aria-hidden><span /><span /><span /></div>
         </div>
 
-        <div className="quiz__card glass reveal" aria-live="polite">
+        <div className="quiz__card glass reveal reveal--scale" aria-live="polite">
           <div className="qprogress" role="progressbar" aria-valuemin={0} aria-valuemax={QUIZ.length} aria-valuenow={Math.min(step, QUIZ.length)}>
             <span style={{ width: `${(Math.min(step, QUIZ.length) / QUIZ.length) * 100}%` }} />
           </div>

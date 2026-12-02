@@ -1,24 +1,25 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, ChevronsDown, BookOpen, ExternalLink, ShieldCheck, AlertTriangle, MousePointer2 } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, ChevronsDown, BookOpen, ExternalLink, ShieldCheck, AlertTriangle, MousePointer2, Box } from 'lucide-react';
 import { CHAPTERS } from '../data/story';
 import { useI18n } from '../lib/i18n';
 import { prefersReducedMotion, scrollToId } from '../lib/hooks';
 import { Modal } from './Layout';
-import { stair } from './stairShared';
+import { INTRO_HOLDS, stair } from './stairShared';
 
 const StairScene = lazy(() => import('./StairScene'));
 const N = CHAPTERS.length;
-const HOLDS = N + 2; // start + chapters + summit
+const HOLDS = INTRO_HOLDS + N + 1; // intro stops + chapters + summit
 
-function canWebGL() {
+export function canWebGL() {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
 }
+export const isLite = () => window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
 
 /** CSS fallback while the 3D chunk loads (or without WebGL). */
-function CssStair() {
+export function CssStair() {
   return (
     <div className="cssstair" aria-hidden>
-      <div className="cssstair__steps">{Array.from({ length: 14 }, (_, i) => <span key={i} style={{ '--i': i } as React.CSSProperties} />)}</div>
+      <img src="/cc/gallery/g14.webp" alt="" className="cssstair__photo" />
     </div>
   );
 }
@@ -35,15 +36,31 @@ export function StatusBadge({ status, source }: { status: string; source?: strin
   );
 }
 
-export function Staircase() {
+function SplitLetters({ text, className }: { text: string; className?: string }) {
+  return (
+    <span className={className} aria-label={text}>
+      {[...text].map((ch, i) => <span key={i} aria-hidden style={{ '--d': `${i * 55}ms` } as React.CSSProperties}>{ch}</span>)}
+    </span>
+  );
+}
+
+export function Staircase({ started }: { started: boolean }) {
   const { t, tr } = useI18n();
   const sec = useRef<HTMLElement>(null);
   const sticky = useRef<HTMLDivElement>(null);
   const [hold, setHold] = useState(0);
   const [moving, setMoving] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
+  const [visible, setVisible] = useState(true);
   const [gl] = useState(canWebGL);
-  const [lite] = useState(() => window.matchMedia('(max-width: 760px), (pointer: coarse)').matches);
+  const [lite] = useState(isLite);
+  const [reduced] = useState(prefersReducedMotion);
+
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { rootMargin: '100px' });
+    if (sec.current) io.observe(sec.current);
+    return () => io.disconnect();
+  }, []);
 
   // scroll → progress
   useEffect(() => {
@@ -55,11 +72,11 @@ export function Staircase() {
       const total = el.offsetHeight - window.innerHeight;
       const p = Math.min(1, Math.max(0, -el.getBoundingClientRect().top / total));
       stair.p = p;
+      stair.seg = p * (HOLDS - 1);
       sticky.current?.style.setProperty('--sp', p.toFixed(4));
-      const seg = p * (HOLDS - 1);
-      const k = Math.round(seg);
+      const k = Math.round(stair.seg);
       setHold(k);
-      setMoving(Math.abs(seg - k) > 0.24);
+      setMoving(Math.abs(stair.seg - k) > 0.24);
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(update); };
     update();
@@ -84,10 +101,7 @@ export function Staircase() {
         last = { x: e.clientX, y: e.clientY };
       }
     };
-    const down = (e: PointerEvent) => {
-      if ((e.target as HTMLElement).closest('button, a')) return;
-      stair.drag.active = true; last = { x: e.clientX, y: e.clientY };
-    };
+    const down = (e: PointerEvent) => { if ((e.target as HTMLElement).closest('button, a')) return; stair.drag.active = true; last = { x: e.clientX, y: e.clientY }; };
     const up = () => { stair.drag.active = false; last = null; };
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerdown', down);
@@ -104,32 +118,56 @@ export function Staircase() {
     window.scrollTo({ top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }, []);
 
-  const chapterIdx = hold >= 1 && hold <= N ? hold - 1 : null;
+  const chapterIdx = hold >= INTRO_HOLDS && hold < INTRO_HOLDS + N ? hold - INTRO_HOLDS : null;
   const showCard = chapterIdx !== null && !moving;
   const ch = chapterIdx !== null ? CHAPTERS[chapterIdx] : null;
   const modalCh = open !== null ? CHAPTERS[open] : null;
-
-  const openStation = (i: number) => { setOpen(i); if (hold !== i + 1) goHold(i + 1); };
+  const scene = !moving ? hold : -1;
+  const openStation = (i: number) => { setOpen(i); if (hold !== i + INTRO_HOLDS) goHold(i + INTRO_HOLDS); };
 
   return (
-    <section id="story" ref={sec} className="stair" style={{ height: `${HOLDS * 105}vh` }} aria-label={t('stair.intro.title')}>
+    <section id="story" ref={sec} className={`stair ${started ? 'is-started' : ''}`} style={{ height: `${HOLDS * 95}vh` }} aria-label={t('stair.intro.title')}>
       <div className="stair__sticky" ref={sticky}>
         <div className="stair__canvas">
           {gl ? (
             <Suspense fallback={<CssStair />}>
-              <StairScene images={CHAPTERS.map((c) => c.image)} active={chapterIdx} onSelect={openStation} lite={lite} />
+              <StairScene images={CHAPTERS.map((c) => c.image)} active={chapterIdx} onSelect={openStation} lite={lite} running={visible} started={started} reduced={reduced} />
             </Suspense>
           ) : <CssStair />}
         </div>
         <div className="stair__vignette" aria-hidden />
+        <div className={`stair__scrim ${hold <= 3 && !moving && hold !== 1 ? 'is-on' : ''}`} aria-hidden />
 
-        {/* intro */}
-        <div className={`stair__intro ${hold === 0 && !moving ? 'is-on' : ''}`}>
-          <img src="/cc/logo.webp" alt="CoddyCamp IT Academy" width={180} height={101} className="stair__logo" />
-          <span className="kicker kicker--light">{t('stair.intro.kicker')}</span>
-          <h1>{t('stair.intro.title')}</h1>
+        {/* SCENE 1 — arrival */}
+        <div className={`jscene jscene--arrival ${scene === 0 && started ? 'is-on' : ''}`}>
+          <span className="kicker kicker--light">{t('intro.kicker')}</span>
+          <h1 className="giant"><SplitLetters text="CODDY" className="giant__line" /><SplitLetters text="CAMP" className="giant__line giant__line--o" /></h1>
+          <p>{t('intro.sub')}</p>
+          <div className="jscene__ctas">
+            <button type="button" className="btn btn--primary btn--lg" onClick={() => goHold(1)}>{t('intro.start')} <ChevronsDown size={18} /></button>
+            <button type="button" className="btn btn--glass btn--lg" onClick={() => scrollToId('summit')}>{t('intro.skip')}</button>
+          </div>
+          <span className="jscene__note"><Box size={13} /> {t('intro.recon')}</span>
+        </div>
+
+        {/* SCENE 2 — discovery */}
+        <div className={`jscene jscene--logo ${scene === 1 ? 'is-on' : ''}`}>
+          <img src="/cc/logo.webp" alt="CoddyCamp IT Academy" className="jscene__logo" />
+          <p className="jscene__headline">{t('intro.headline')}</p>
+        </div>
+
+        {/* SCENE 3 — entering */}
+        <div className={`jscene jscene--enter ${scene === 2 ? 'is-on' : ''}`}>
+          <h2 className="giant giant--md"><SplitLetters text={t('intro.welcome')} className="giant__line" /></h2>
+          <span className="jscene__note">{t('intro.concept')}</span>
+        </div>
+
+        {/* SCENE 4 — lobby → story */}
+        <div className={`jscene jscene--lobby ${scene === 3 ? 'is-on' : ''}`}>
+          <span className="kicker kicker--light">{t('nav.story')}</span>
+          <h2>{t('stair.intro.title')}</h2>
           <p>{t('stair.intro.sub')}</p>
-          <button type="button" className="btn btn--primary btn--lg" onClick={() => goHold(1)}>{t('stair.hint')} <ChevronsDown size={18} /></button>
+          <button type="button" className="btn btn--primary" onClick={() => goHold(INTRO_HOLDS)}>{t('stair.next')} <ChevronsDown size={18} /></button>
           <span className="stair__drag"><MousePointer2 size={14} /> {t('stair.hint.drag')}</span>
         </div>
 
@@ -162,9 +200,9 @@ export function Staircase() {
         <nav className="srail" aria-label={t('nav.story')}>
           <span className="srail__line"><span /></span>
           {Array.from({ length: HOLDS }, (_, k) => {
-            const label = k === 0 ? t('stair.start') : k === HOLDS - 1 ? t('stair.summit') : tr(CHAPTERS[k - 1].title);
+            const label = k < INTRO_HOLDS ? t((['intro.r0', 'intro.r1', 'intro.r2', 'intro.r3'] as const)[k]) : k === HOLDS - 1 ? t('stair.summit') : tr(CHAPTERS[k - INTRO_HOLDS].title);
             return (
-              <button key={k} type="button" className={`srail__dot ${hold === k ? 'is-on' : ''} ${hold > k ? 'is-done' : ''}`} onClick={() => goHold(k)} aria-label={label} aria-current={hold === k ? 'step' : undefined}>
+              <button key={k} type="button" className={`srail__dot ${k < INTRO_HOLDS ? 'srail__dot--intro' : ''} ${hold === k ? 'is-on' : ''} ${hold > k ? 'is-done' : ''}`} onClick={() => goHold(k)} aria-label={label} aria-current={hold === k ? 'step' : undefined}>
                 <span className="srail__label">{label}</span>
               </button>
             );

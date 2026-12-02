@@ -4,22 +4,40 @@ import { LANGS, useI18n, type UIKey } from '../lib/i18n';
 import { magneticHandlers, scrollToId } from '../lib/hooks';
 import { CONTACTS } from '../data/verified';
 
+/** Minimal top navigation (only sections that carry real content). */
 export const NAV: { id: string; key: UIKey }[] = [
-  { id: 'story', key: 'nav.story' },
   { id: 'about', key: 'nav.about' },
   { id: 'courses', key: 'nav.courses' },
-  { id: 'quiz', key: 'nav.quiz' },
   { id: 'mentors', key: 'nav.mentors' },
+  { id: 'projects', key: 'nav.projects' },
+  { id: 'contact', key: 'nav.contact' },
+];
+/** Full section list, used in the footer. */
+export const FOOTER_NAV: { id: string; key: UIKey }[] = [
+  { id: 'story', key: 'nav.story' },
+  { id: 'explore', key: 'nav.explore' },
+  ...NAV.slice(0, 2),
+  { id: 'quiz', key: 'nav.quiz' },
+  NAV[2], NAV[3],
   { id: 'gallery', key: 'nav.gallery' },
   { id: 'branches', key: 'nav.branches' },
   { id: 'faq', key: 'nav.faq' },
+  NAV[4],
 ];
+
+export function Marquee({ text, reverse }: { text: string; reverse?: boolean }) {
+  return (
+    <div className={`marquee ${reverse ? 'marquee--rev' : ''}`} aria-hidden>
+      <div className="marquee__track">{Array.from({ length: 4 }, (_, i) => <span key={i}>{text}</span>)}</div>
+    </div>
+  );
+}
 
 export function Logo({ size = 150 }: { size?: number }) {
   return <img className="logo" src="/cc/logo.webp" alt="CoddyCamp IT Academy" width={size} height={Math.round(size * 0.56)} />;
 }
 
-export function Navbar({ scrolled, onConsult }: { scrolled: boolean; onConsult: () => void }) {
+export function Navbar({ scrolled, onConsult, intro }: { scrolled: boolean; onConsult: () => void; intro: boolean }) {
   const { t, lang, setLang } = useI18n();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState('');
@@ -49,9 +67,9 @@ export function Navbar({ scrolled, onConsult }: { scrolled: boolean; onConsult: 
   };
 
   return (
-    <header className={`nav ${scrolled ? 'nav--solid' : ''} ${open ? 'nav--open' : ''}`}>
+    <header className={`nav ${scrolled ? 'nav--solid' : ''} ${open ? 'nav--open' : ''} ${intro && !open ? 'nav--intro' : ''}`}>
       <div className="container nav__inner">
-        <a href="#story" className="nav__brand" onClick={(e) => { e.preventDefault(); go('story'); }} aria-label="CoddyCamp IT Academy">
+        <a href="#summit" className="nav__brand" onClick={(e) => { e.preventDefault(); go('summit'); }} aria-label="CoddyCamp IT Academy">
           <Logo />
         </a>
         <nav className="nav__links" aria-label="Main">
@@ -145,9 +163,9 @@ export function Modal({ open, onClose, labelledBy, children, accent }: { open: b
 
 export function SectionHead({ kicker, title, center }: { kicker: string; title: string; center?: boolean }) {
   return (
-    <div className={`shead reveal ${center ? 'shead--center' : ''}`}>
+    <div className={`shead reveal reveal--words ${center ? 'shead--center' : ''}`}>
       <span className="kicker">{kicker}</span>
-      <h2>{title}</h2>
+      <h2 aria-label={title}>{title.split(' ').map((w, i) => <span key={i} className="w" aria-hidden><span style={{ transitionDelay: `${120 + i * 70}ms` }}>{w}</span></span>)}</h2>
     </div>
   );
 }
@@ -164,7 +182,7 @@ export function Footer() {
         <div>
           <h3>{t('footer.nav')}</h3>
           <ul>
-            {NAV.map((n) => (
+            {FOOTER_NAV.map((n) => (
               <li key={n.id}><a href={`#${n.id}`} onClick={(e) => { e.preventDefault(); scrollToId(n.id); }}>{t(n.key)}</a></li>
             ))}
           </ul>

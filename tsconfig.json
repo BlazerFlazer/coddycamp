@@ -10,6 +10,7 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "noUnusedLocals": true,
+    "resolveJsonModule": true,
     "allowImportingTsExtensions": false,
     "types": ["vite/client"]
   },

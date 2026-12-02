@@ -127,10 +127,60 @@ export const FAQ: { q: L; a: L }[] = [
   { q: l('COIN nima?', 'Что такое COIN?', 'What is COIN?'), a: l('O‘quvchilar darslardagi faollik uchun COIN olishadi va ularni telefon, noutbuk kabi qimmatbaho sovg‘alarga almashtirishlari mumkin.', 'Ученики получают COIN за активность и обменивают их на ценные призы — телефоны, ноутбуки.', 'Students earn COINs for being active in class and can trade them for valuable prizes like phones and laptops.') },
 ];
 
-/** Content the site does NOT publish — keep as editable placeholders. */
+export const TG = 'https://t.me/coddycamp';
+
+/**
+ * Student projects — CoddyCamp Hackathon 2026 winners, as announced on the
+ * official Telegram channel (post 1825, 2026-10-19). Only team names are
+ * public; no individual students are named here on purpose.
+ */
+export type TeamProject = { place: 1 | 2 | 3; team: string; title: L; text: L; source: string; status: Status };
+export const HACKATHON_2026 = {
+  source: `${TG}/1825`,
+  date: '2026-10-18',
+  venue: 'INHA University',
+  summary: l('Final bosqich 18-oktabr kuni INHA University’da bo‘lib o‘tdi. Jamoalar 4,5 soat davomida loyihalari ustida ishladi, hakamlar eng yaxshilarini aniqladi.', 'Финал прошёл 18 октября в INHA University. Команды 4,5 часа работали над проектами, жюри выбрало лучшие.', 'The final was held on 18 October at INHA University. Teams worked on their projects for 4.5 hours and the jury picked the best.'),
+};
+export const TEAM_PROJECTS: TeamProject[] = [
+  { place: 1, team: 'Na’Vi', source: `${TG}/1825`, status: 'verified', title: l('Darslarni o‘yinga aylantiruvchi platforma', 'Платформа, превращающая уроки в игру', 'A platform that turns lessons into a game'), text: l('Boshlang‘ich sinf o‘quvchilari uchun darslarni qiziqarli o‘yinga aylantiradi — maqsad: bolalarning o‘qishga qiziqishini oshirish.', 'Превращает уроки для младших школьников в увлекательную игру, чтобы повысить интерес к учёбе.', 'Turns primary-school lessons into an engaging game to boost children’s interest in learning.') },
+  { place: 2, team: 'Fuse Tea', source: `${TG}/1825`, status: 'verified', title: l('AI ustozli o‘quv platformasi', 'Платформа с AI-учителем', 'A learning platform with an AI tutor'), text: l('Maktab darsliklaridan universitet fanlarigacha mustaqil o‘rganishga yordam beradi; sun’iy intellekt murakkab mavzularni tushuntiradi.', 'Помогает самостоятельно изучать предметы от школьной программы до университетских; ИИ объясняет сложные темы.', 'Helps students self-study anything from school subjects to university courses, with AI explaining hard topics.') },
+  { place: 3, team: 'Apple Team', source: `${TG}/1825`, status: 'verified', title: l('Imkoniyati cheklanganlar uchun ta’lim sayti', 'Сайт доступного обучения', 'An accessible-learning website'), text: l('O‘qituvchi nutqini matnga aylantiradi (18 til) va kamera orqali imo-ishoralarni tanib, matnga o‘giradi.', 'Преобразует речь преподавателя в текст (18 языков) и распознаёт жесты через камеру.', 'Converts the teacher’s speech to text (18 languages) and recognises sign gestures via the camera.') },
+];
+
+/** Dated academy events from the official Telegram channel. */
+export type AcademyEvent = { date: string; title: L; text: L; source: string; status: Status };
+export const EVENTS: AcademyEvent[] = [
+  { date: '2026-10-18', source: `${TG}/1825`, status: 'verified', title: l('CoddyCamp Hackathon 2026 finali', 'Финал CoddyCamp Hackathon 2026', 'CoddyCamp Hackathon 2026 final'), text: l('INHA University’da, 4,5 soatlik final bosqichi.', 'INHA University, 4,5-часовой финал.', 'At INHA University, a 4.5-hour final round.') },
+  { date: '2026-11-08', source: `${TG}/1837`, status: 'verified', title: l('Design Hackathon', 'Design Hackathon', 'Design Hackathon'), text: l('Dizayn guruhlari o‘quvchilari uchun maxsus xakaton, qimmatbaho sovg‘alar bilan.', 'Специальный хакатон для учеников дизайн-групп с ценными призами.', 'A special hackathon for design-group students, with valuable prizes.') },
+  { date: '2026-11-22', source: `${TG}/1838`, status: 'verified', title: l('Junior Quiz & Movie Day', 'Junior Quiz & Movie Day', 'Junior Quiz & Movie Day'), text: l('Mantiq va IT bo‘yicha kviz, so‘ng kino tomoshasi — Sergeli (11:00) va Yunusobod (16:00) filiallarida.', 'Квиз по логике и IT, затем кино — в филиалах Сергели (11:00) и Юнусабад (16:00).', 'A logic & IT quiz followed by a movie — at the Sergeli (11:00) and Yunusobod (16:00) branches.') },
+];
+
+/**
+ * 3D BUILDING — reference-based reconstruction.
+ * Modelled from the official photo /cc/gallery/g14.webp (coddycamp.uz):
+ * 3-storey dark composite-panel facade, red stripes, glass curtain walls,
+ * rooftop logo + "CoddyCamp" letters, "YOSH DASTURCHILAR IT AKADEMIYASI"
+ * fascia, orange ground-floor sign. The site does not say which branch this
+ * is, and there are no plans/dimensions — proportions are estimated and the
+ * interior is a CONCEPTUAL visualisation inspired by official interior photos.
+ * (The Ganga branch is a different building: /cc/gallery/g9.webp, identified
+ * by the "Korzinka Mahalla" store matching that branch's official landmark.)
+ */
+export const BUILDING_REF = { photo: '/cc/gallery/g14.webp', source: SITE, status: 'from-site-filename' as Status };
+
+export type ExploreSpot = { id: string; title: L; text: L; photos: string[]; kind: 'documented' | 'conceptual' };
+export const EXPLORE: ExploreSpot[] = [
+  { id: 'facade', kind: 'documented', photos: ['/cc/gallery/g14.webp', '/cc/gallery/g9.webp'], title: l('Bino va kirish', 'Здание и вход', 'Building & entrance'), text: l('Fasad rasmiy saytdagi surat asosida qayta tiklangan: qora kompozit panellar, qizil chiziqlar, katta oynalar va tomdagi CoddyCamp yozuvi. O‘lchamlar taxminiy.', 'Фасад воссоздан по фото с официального сайта: тёмные композитные панели, красные полосы, большие витражи и надпись CoddyCamp на крыше. Пропорции примерные.', 'The facade is rebuilt from an official photo: dark composite panels, red stripes, large glazing and the rooftop CoddyCamp letters. Proportions are estimated.') },
+  { id: 'reception', kind: 'conceptual', photos: ['/cc/gallery/g8.webp', '/cc/gallery/g1.webp'], title: l('Qabulxona', 'Ресепшн', 'Reception'), text: l('To‘q sariq devor, logotip va oq mebel — rasmiy suratlardan ilhomlangan konseptual vizualizatsiya. Haqiqiy qabulxona suratlari yonida.', 'Оранжевая стена, логотип и белая мебель — концептуальная визуализация по мотивам официальных фото. Реальные фото рядом.', 'Orange wall, logo and white furniture — a conceptual visualisation inspired by official photos. The real photos are alongside.') },
+  { id: 'lounge', kind: 'conceptual', photos: ['/cc/gallery/g12.webp', '/cc/gallery/g7.webp'], title: l('Dam olish zonasi', 'Зона отдыха', 'Lounge'), text: l('To‘q sariq divanlar va ochiq makon — rasmiy suratlarga asoslangan konsept.', 'Оранжевые диваны и открытое пространство — концепт по официальным фото.', 'Orange sofas and open space — a concept based on official photos.') },
+  { id: 'classrooms', kind: 'conceptual', photos: ['/cc/gallery/g4.webp', '/cc/gallery/g15.webp', '/cc/gallery/g6.webp'], title: l('Sinfxonalar', 'Классы', 'Classrooms'), text: l('Yuqori qavatlardagi oynali sinflar. Darslar haftada 3 kun, 1,5 soatdan, oflayn o‘tadi.', 'Светлые классы на верхних этажах. Занятия 3 раза в неделю по 1,5 часа, офлайн.', 'Glass-fronted classrooms on the upper floors. Lessons run offline, 3 days a week, 1.5 hours each.') },
+  { id: 'exhibition', kind: 'conceptual', photos: ['/cc/gallery/g10.webp', '/cc/gallery/g3.webp'], title: l('Loyihalar ko‘rgazmasi', 'Выставка проектов', 'Project exhibition'), text: l('Hikoya zinapoyasi — o‘quvchilar loyihalari va akademiya tarixi uchun konseptual makon. Hackathon 2026 g‘oliblari quyida.', 'Лестница историй — концептуальное пространство для проектов учеников и истории академии. Победители Hackathon 2026 ниже.', 'The story staircase — a conceptual space for student work and the academy’s story. Hackathon 2026 winners are below.') },
+];
+
+/** Content the official sources do NOT publish — keep as editable placeholders. */
 export const STILL_NEEDED = [
   'Founding year, founders and early history of CoddyCamp',
-  'Publicly featured student projects (with consent for minors)',
-  'Student competition results / achievements',
-  'Dated academy events (names, dates, photos)',
+  'Which branch the reconstructed building (g14) is; real dimensions/plans',
+  'Interior plans (interior is a conceptual visualisation)',
+  'Individual student achievements (with parental consent)',
 ];

@@ -50,7 +50,7 @@ export function Courses({ onEnroll }: { onEnroll: (id: CourseId) => void }) {
         </div>
         <div className="courses__grid">
           {list.map((c, i) => (
-            <article key={c.id} className="ccard tilt reveal" style={{ transitionDelay: `${i * 60}ms` }} {...tiltHandlers(7)}>
+            <article key={c.id} className="ccard tilt reveal reveal--flip" style={{ transitionDelay: `${i * 140}ms` }} {...tiltHandlers(7)}>
               <div className="tilt__shine" />
               <CourseArt c={c} />
               <div className="ccard__body">
