@@ -4,7 +4,7 @@ import { COURSES, QUIZ, type CourseId } from '../data/content';
 import { useI18n } from '../lib/i18n';
 import { SectionHead } from './Layout';
 
-const KEY = 'orbita.quiz';
+const KEY = 'coddycamp.quiz';
 
 export function Quiz({ onEnroll }: { onEnroll: (id: CourseId) => void }) {
   const { t, tr } = useI18n();
@@ -20,7 +20,7 @@ export function Quiz({ onEnroll }: { onEnroll: (id: CourseId) => void }) {
   const done = step >= QUIZ.length;
 
   const result = useMemo(() => {
-    const score: Record<CourseId, number> = { web: 0, robotics: 0, design: 0, games: 0, ai: 0 };
+    const score: Record<CourseId, number> = { web: 0, robotics: 0, design: 0 };
     answers.forEach((a, qi) => {
       const opt = QUIZ[qi]?.options[a];
       if (opt) Object.entries(opt.scores).forEach(([k, v]) => { score[k as CourseId] += v ?? 0; });
@@ -33,7 +33,7 @@ export function Quiz({ onEnroll }: { onEnroll: (id: CourseId) => void }) {
   const best = COURSES.find((c) => c.id === result[0].id)!;
 
   return (
-    <section id="quiz" className="section section--alt">
+    <section id="quiz" className="section">
       <div className="container quiz">
         <div className="quiz__intro">
           <SectionHead kicker={t('quiz.kicker')} title={t('quiz.title')} />

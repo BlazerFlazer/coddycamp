@@ -9,7 +9,7 @@
 export type Lead = { name: string; phone: string; age: number; course: string };
 export type LeadResult = { ok: true; id: string } | { ok: false; error: string };
 
-const KEY = 'orbita.leads.mock';
+const KEY = 'coddycamp.leads.mock';
 
 export async function submitLead(lead: Lead): Promise<LeadResult> {
   await new Promise((r) => setTimeout(r, 900));
